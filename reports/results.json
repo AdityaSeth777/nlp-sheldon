@@ -1,0 +1,98 @@
+{
+  "KR (spaCy + reasoner)": {
+    "sheldon": {
+      "n": 10,
+      "exact_match": 1.0
+    },
+    "test_iid": {
+      "n": 1000,
+      "exact_match": 1.0,
+      "n_both": 108,
+      "exact_match_both": 1.0
+    },
+    "test_combo": {
+      "n": 500,
+      "exact_match": 1.0,
+      "n_both": 128,
+      "exact_match_both": 1.0
+    },
+    "test_long": {
+      "n": 500,
+      "exact_match": 1.0,
+      "n_both": 90,
+      "exact_match_both": 1.0
+    }
+  },
+  "Memorizer (lookup table)": {
+    "sheldon": {
+      "n": 10,
+      "exact_match": 0.1
+    },
+    "test_iid": {
+      "n": 1000,
+      "exact_match": 0.007,
+      "n_both": 108,
+      "exact_match_both": 0.0
+    },
+    "test_combo": {
+      "n": 500,
+      "exact_match": 0.002,
+      "n_both": 128,
+      "exact_match_both": 0.0
+    },
+    "test_long": {
+      "n": 500,
+      "exact_match": 0.002,
+      "n_both": 90,
+      "exact_match_both": 0.0
+    }
+  },
+  "T5 (t5-sheldon)": {
+    "sheldon": {
+      "n": 10,
+      "exact_match": 0.8
+    },
+    "test_iid": {
+      "n": 1000,
+      "exact_match": 0.999,
+      "n_both": 108,
+      "exact_match_both": 1.0
+    },
+    "test_combo": {
+      "n": 500,
+      "exact_match": 0.996,
+      "n_both": 128,
+      "exact_match_both": 1.0
+    },
+    "test_long": {
+      "n": 500,
+      "exact_match": 0.586,
+      "n_both": 90,
+      "exact_match_both": 0.36666666666666664
+    }
+  },
+  "T5 (t5-scratch)": {
+    "sheldon": {
+      "n": 10,
+      "exact_match": 0.1
+    },
+    "test_iid": {
+      "n": 1000,
+      "exact_match": 0.506,
+      "n_both": 108,
+      "exact_match_both": 0.2777777777777778
+    },
+    "test_combo": {
+      "n": 500,
+      "exact_match": 0.23,
+      "n_both": 128,
+      "exact_match_both": 0.09375
+    },
+    "test_long": {
+      "n": 500,
+      "exact_match": 0.124,
+      "n_both": 90,
+      "exact_match_both": 0.022222222222222223
+    }
+  }
+}
