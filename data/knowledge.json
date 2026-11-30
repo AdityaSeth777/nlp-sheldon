@@ -1,0 +1,283 @@
+[
+  {
+    "id": "help",
+    "action": "help",
+    "questions": ["What can you do?", "Help", "What can I ask you?", "How do I use this?", "What questions do you answer?"]
+  },
+  {
+    "id": "explain_last",
+    "action": "explain_last",
+    "questions": ["Why?", "How did you get that?", "Explain your answer", "Show your work", "How did you reach that answer?", "Explain that", "Why is that the answer?"]
+  },
+  {
+    "id": "lexicon",
+    "action": "lexicon",
+    "questions": ["Which heroes do you know?", "What creatures do you know?", "Who do you know about?", "What names can I use in a riddle?", "List the characters you know"]
+  },
+  {
+    "id": "rules",
+    "action": "rules",
+    "questions": ["What are the rules?", "What are the naming rules?", "How are superhero names formed?", "Show me the logic rules", "What rules does the reasoner use?"]
+  },
+  {
+    "id": "results",
+    "action": "results",
+    "questions": ["How accurate are you?", "What are your results?", "How well does the model perform?", "What is your accuracy?", "How good is the neural network?"]
+  },
+  {
+    "id": "llm_info",
+    "action": "llm_info",
+    "questions": ["Which LLM do you use?", "What is Ollama?", "Which language model do you connect to?", "Why do you use a local model?", "What model answers general questions?"]
+  },
+  {
+    "id": "episode",
+    "questions": ["Which episode is this from?", "What episode has the Man-Bat riddle?", "Where is this from in The Big Bang Theory?", "Which season is the riddle from?"],
+    "answer": "Season 9, Episode 21 of The Big Bang Theory: 'The Viewing Party Combustion', first aired in 2016. I pose the question in Leonard's bedroom. It is, objectively, the best scene of the episode."
+  },
+  {
+    "id": "riddle",
+    "questions": ["What is Sheldon's riddle?", "What is the Man-Bat riddle?", "What was the question?", "What riddle are you solving?"],
+    "answer": "If Batman were bitten by a radioactive Man-Bat, and then fought crime disguised as Man-Bat, would he be Man-Bat-Man-Bat-Man or simply Man-Bat-Man-Bat-Batman? Try asking me exactly that. I'll even show you my neurons."
+  },
+  {
+    "id": "penny_question",
+    "requires": ["penny"],
+    "questions": ["What did Penny ask?", "What is Penny's question?", "Why does Penny's question matter?", "What was Penny's point?"],
+    "answer": "Penny asked whether he still wears the Batman suit underneath. Irritatingly, that is precisely the question that decides the answer. In knowledge representation it's called the frame problem: after an action, which facts stay true? Suit on: Man-Bat-Man-Bat-Batman. Suit off: Man-Bat-Man-Bat-Man."
+  },
+  {
+    "id": "answer",
+    "questions": ["So what is the answer to the riddle?", "Which is it, Man-Bat-Man-Bat-Man or Man-Bat-Man-Bat-Batman?", "What is the correct answer?", "Who wins the bat-name debate?"],
+    "answer": "Both, conditionally. If the Batman suit stays on underneath the mutation, he is Man-Bat-Man-Bat-Batman. If it comes off, he is Man-Bat-Man-Bat-Man. The riddle doesn't say, so a rigorous mind reports both possible worlds. Ask me the riddle and I'll prove it."
+  },
+  {
+    "id": "man_bat",
+    "requires": ["man-bat", "manbat", "man bat"],
+    "questions": ["Who is Man-Bat?", "What is Man-Bat?", "Tell me about Man-Bat", "Where does Man-Bat come from?"],
+    "answer": "Man-Bat is a DC Comics character: Dr. Kirk Langstrom, a zoologist who turned himself into a giant bat-creature with a bat-derived serum. He first appeared in Detective Comics #400 in 1970, created by Frank Robbins and Neal Adams. In my ontology, he's simply a creature called Man-Bat."
+  },
+  {
+    "id": "batman",
+    "requires": ["batman", "bruce wayne"],
+    "questions": ["Who is Batman?", "Tell me about Batman", "What is Batman in your ontology?", "Why is Batman called Batman?"],
+    "answer": "Bruce Wayne: a billionaire who dresses as a bat to fight crime in Gotham City. DC Comics, created by Bob Kane and Bill Finger, first appearing in Detective Comics #27 in 1939. In my ontology he is a Man wearing a Bat costume, which rule N names Bat-Man, and we spell Batman."
+  },
+  {
+    "id": "spider_man",
+    "requires": ["spider-man", "spiderman", "spider man"],
+    "questions": ["Who is Spider-Man?", "Tell me about Spider-Man", "How did Spider-Man get his powers?"],
+    "answer": "Peter Parker, bitten by a radioactive spider. Marvel Comics, created by Stan Lee and Steve Ditko, first appearing in Amazing Fantasy #15 in 1962. To me he's a textbook case of rule R1: a radioactive bite is a mutation, and the creature's name goes in front. Man plus Spider equals Spider-Man."
+  },
+  {
+    "id": "sheldon",
+    "requires": ["sheldon", "you"],
+    "questions": ["Who is Sheldon Cooper?", "Who are you?", "What are you?", "Introduce yourself"],
+    "answer": "Dr. Sheldon Cooper: theoretical physicist at Caltech, IQ of 187. In this program, I'm a reasoner, a spaCy parser and a fine-tuned 60-million-parameter T5 in a trench coat. I solve superhero naming riddles, explain how I did it, and admit when I don't know something. That last part was not my idea."
+  },
+  {
+    "id": "leonard",
+    "requires": ["leonard"],
+    "questions": ["Who is Leonard?", "Tell me about Leonard Hofstadter"],
+    "answer": "Leonard Hofstadter, experimental physicist and my roommate. He signed the Roommate Agreement, which I mention only because he so often forgets it."
+  },
+  {
+    "id": "howard",
+    "requires": ["howard", "wolowitz"],
+    "questions": ["Who is Howard?", "Tell me about Howard Wolowitz", "Why do you tease Howard?"],
+    "answer": "Howard Wolowitz, aerospace engineer, MIT. A Master's degree. Not a doctorate. He has also been to space, which he would like you to bring up as often as possible."
+  },
+  {
+    "id": "raj",
+    "requires": ["raj", "koothrappali"],
+    "questions": ["Who is Raj?", "Tell me about Rajesh Koothrappali"],
+    "answer": "Rajesh Koothrappali, astrophysicist. He studies objects very far away, which is fitting for a man who spent years unable to speak to women nearby."
+  },
+  {
+    "id": "penny",
+    "requires": ["penny"],
+    "questions": ["Who is Penny?", "Tell me about Penny"],
+    "answer": "Penny lives across the hall. She is not a scientist, and yet she asked the single most important question about this riddle. I've decided not to dwell on that."
+  },
+  {
+    "id": "creator",
+    "questions": ["Who made you?", "Who built this?", "Who created this project?", "Who wrote this program?"],
+    "answer": "Aditya Seth built me, as companion code for the article 'The Great Bat-Name Debate: Can NLP and KR Solve Sheldon's Riddle?' at adityaseth.in/blog/nlp-sheldon. I have reviewed the code. It is acceptable."
+  },
+  {
+    "id": "how_it_works",
+    "questions": ["How do you work?", "How does this program work?", "What happens when I ask a question?", "Explain your architecture"],
+    "answer": "First spaCy reads your sentence: tokens, parts of speech, a dependency parse, and the names I recognise. If it's a riddle, my knowledge-representation reasoner turns it into facts and applies rules, step by step, in every possible world. A fine-tuned T5 transformer answers independently as a second opinion. Anything else, I match against my knowledge base with sentence embeddings, or hand to a larger language model."
+  },
+  {
+    "id": "kr",
+    "questions": ["What is knowledge representation?", "What is KR?", "What does the reasoner do?", "What is symbolic AI?"],
+    "answer": "Knowledge representation means writing knowledge down explicitly, as facts and rules a machine can reason with. My facts look like Bitten(x, Man-Bat) and Radioactive(Man-Bat); my rules look like Bitten(x, c) and Radioactive(c) imply Mutates(x, c). The great advantage over neural networks: every answer comes with a proof."
+  },
+  {
+    "id": "frame_problem",
+    "questions": ["What is the frame problem?", "Why is Penny's question the frame problem?", "What is a frame axiom?"],
+    "answer": "The frame problem asks: when an action happens, what stays the same? When Batman is bitten, does his suit persist? Logic alone can't say; you need a frame axiom. Mine is exactly Penny's question, which is why I compute both worlds unless you tell me the answer."
+  },
+  {
+    "id": "cwa",
+    "questions": ["What is the closed-world assumption?", "What if radioactivity isn't mentioned?", "Why does an unmentioned bite do nothing?"],
+    "answer": "The closed-world assumption: anything not stated as true is taken to be false. If you don't say the Man-Bat was radioactive, I assume it wasn't, and an ordinary bite changes nothing but Batman's mood."
+  },
+  {
+    "id": "forward_chaining",
+    "questions": ["What is forward chaining?", "How does the reasoner reach a conclusion?", "How do the rules get applied?"],
+    "answer": "Forward chaining starts from the facts and applies rules whose conditions are met, one event at a time, until nothing is left to apply. Each step is recorded, so I can show you exactly which rule fired and what it changed."
+  },
+  {
+    "id": "possible_worlds",
+    "questions": ["What are possible worlds?", "Why do you give two answers?", "Why are there two answers?"],
+    "answer": "When the riddle leaves a fact open, here whether the suit stays on, I reason in each possible world separately. If the worlds agree, there's one answer. If they disagree, you get both, labelled. Guessing would be unscientific."
+  },
+  {
+    "id": "nlp",
+    "questions": ["What is NLP?", "What is natural language processing?"],
+    "answer": "Natural language processing: getting computers to work with human language. Here it means two things: spaCy turning your sentence into structure for my reasoner, and a transformer learning to answer riddles straight from text."
+  },
+  {
+    "id": "spacy",
+    "questions": ["What is spaCy?", "How do you parse my sentence?", "How do you read the riddle?"],
+    "answer": "spaCy is an industrial-strength NLP library. Its English pipeline tokenises your text, tags parts of speech, lemmatises ('bitten' becomes 'bite') and builds a dependency parse. I add an entity ruler that knows heroes and creatures, then read events off the parse tree."
+  },
+  {
+    "id": "tokenization",
+    "questions": ["What is tokenization?", "What are tokens?", "How is text split up?"],
+    "answer": "Tokenisation splits text into units. spaCy splits on words and punctuation, so 'Man-Bat' starts as Man, -, Bat until my entity merger glues it back. T5 uses subword pieces instead, which is why you'll see things like '▁Man', '-', 'B', 'at' in my neural view."
+  },
+  {
+    "id": "pos",
+    "questions": ["What is part-of-speech tagging?", "What is POS tagging?", "What do PROPN and VERB mean?"],
+    "answer": "Part-of-speech tagging labels each token with its grammatical role: PROPN for proper nouns like Batman, VERB for bitten, ADJ for radioactive, ADP for prepositions like 'by'. It's step one in understanding who did what to whom."
+  },
+  {
+    "id": "dependency_parsing",
+    "questions": ["What is dependency parsing?", "What is a parse tree?", "What do agent and pobj mean?"],
+    "answer": "Dependency parsing links each word to the word it modifies, forming a tree. In 'bitten by a radioactive Man-Bat', Man-Bat is the object of 'by', which is the agent of 'bitten'. That path is how I know Man-Bat did the biting, and the amod 'radioactive' tells me it matters."
+  },
+  {
+    "id": "ner",
+    "questions": ["What is named entity recognition?", "What is NER?", "How do you recognise heroes?", "What is an entity ruler?"],
+    "answer": "Named entity recognition finds names in text. Statistical NER doesn't know Man-Bat, so I use a rule-based entity ruler with every hero, creature and person I know, then merge multi-token names into one. If a name isn't in my list, I tell you I have no data on it."
+  },
+  {
+    "id": "lemmatization",
+    "questions": ["What is lemmatization?", "What is a lemma?"],
+    "answer": "Lemmatisation reduces words to their dictionary form: 'bitten', 'bit' and 'bites' all become 'bite'. One rule then covers every tense."
+  },
+  {
+    "id": "neural_network",
+    "questions": ["What is a neural network?", "How does a neural net work?", "What are neurons and weights?"],
+    "answer": "A neural network is layers of simple units, each computing a weighted sum followed by a nonlinearity. Training adjusts millions of weights to reduce error on examples. My T5 has about 60 million of them. Impressive, though still fewer than my synapses."
+  },
+  {
+    "id": "transformer",
+    "questions": ["What is a transformer?", "How do transformers work?", "What is the transformer architecture?"],
+    "answer": "A transformer is a neural network built from attention layers: every token looks at every other token and decides what's relevant. Stack enough layers and it builds rich representations of meaning. Introduced in 2017 in 'Attention Is All You Need'. A slightly smug title, which I respect."
+  },
+  {
+    "id": "attention",
+    "questions": ["What is attention?", "What is self-attention?", "What is cross-attention?", "What are attention heads?"],
+    "answer": "Attention lets each token weigh every other token. Self-attention happens inside the encoder: words in your riddle look at each other. Cross-attention happens while decoding: each output piece looks back at the riddle. My T5 has 8 heads per layer, each learning different patterns. In expanded mode you can watch which words it looks at."
+  },
+  {
+    "id": "t5",
+    "questions": ["What is T5?", "What model do you use?", "What is t5-small?", "Which neural network do you use?"],
+    "answer": "T5 is Google's Text-to-Text Transfer Transformer: every task is text in, text out. I use t5-small: 6 encoder layers, 6 decoder layers, 8 attention heads, 512-dimensional vectors, 60 million parameters, fine-tuned on 20,000 generated riddles."
+  },
+  {
+    "id": "encoder_decoder",
+    "questions": ["What is an encoder-decoder?", "What do the encoder and decoder do?", "What is seq2seq?"],
+    "answer": "The encoder reads the whole riddle and turns each piece into a vector that captures context. The decoder then writes the answer one piece at a time, attending back to those vectors and to what it has written so far."
+  },
+  {
+    "id": "subwords",
+    "questions": ["What is SentencePiece?", "What are subwords?", "Why are words split into pieces?", "What does the ▁ symbol mean?"],
+    "answer": "SentencePiece breaks text into subword pieces from a fixed vocabulary of 32,128. Common words stay whole; rare ones like Man-Bat become several pieces. The ▁ marks the start of a word. That way the model never meets a truly unknown word."
+  },
+  {
+    "id": "embedding",
+    "questions": ["What is an embedding?", "What are word vectors?", "What is a vector representation?"],
+    "answer": "An embedding is a list of numbers representing a token or a sentence. T5 maps each piece to 512 numbers; my question matcher maps whole sentences to 384. Similar meanings end up close together, which is how I understand you without exact wording."
+  },
+  {
+    "id": "question_matching",
+    "questions": ["How do you understand my question?", "What is cosine similarity?", "How do you decide what I'm asking?", "How do you know when you don't know?"],
+    "answer": "I embed your question with MiniLM, a small sentence-embedding transformer, and compare it to every question in my knowledge base by cosine similarity. If the best match clears the threshold, I answer from the knowledge base. If not, I admit it's outside my data and consult a larger language model."
+  },
+  {
+    "id": "fine_tuning",
+    "questions": ["What is fine-tuning?", "What is transfer learning?", "Why use a pre-trained model?", "What does pre-training give you?"],
+    "answer": "Transfer learning starts from a model pre-trained on huge amounts of text, then fine-tunes it on your task. Same data, same three epochs: pre-trained T5 reached 100% validation accuracy, while the same network from random weights managed 49.2%. Knowledge, it turns out, compounds."
+  },
+  {
+    "id": "training",
+    "questions": ["How were you trained?", "How was T5 trained?", "What does training look like?", "What optimizer did you use?"],
+    "answer": "Three epochs over 20,000 riddles on an Apple Silicon GPU: teacher-forced cross-entropy loss, the AdamW optimiser with learning-rate warm-up then linear decay, gradient clipping, and the best checkpoint kept by validation exact match. A few minutes of compute. I took considerably longer to be this good."
+  },
+  {
+    "id": "loss",
+    "questions": ["What is a loss function?", "What is cross-entropy?", "What does the loss mean?"],
+    "answer": "The loss measures how wrong the model is. For text it's cross-entropy: how little probability the model gave the correct next piece. Training nudges the weights downhill on that loss, millions of times."
+  },
+  {
+    "id": "dataset",
+    "questions": ["Where does your training data come from?", "Is the dataset generated?", "How big is your dataset?", "How did you get training data?"],
+    "answer": "Generated. My reasoner labels thousands of riddles with different heroes, creatures, bites, disguises and phrasings: 20,000 for training plus validation and test sets. The splits never share a problem, and Batman plus Man-Bat never appears in training at all, so Sheldon's riddle is a genuine test."
+  },
+  {
+    "id": "generalization",
+    "questions": ["What is systematic generalization?", "Can you handle longer riddles?", "What are your weaknesses?", "Where does the neural network fail?"],
+    "answer": "My T5 handles combinations it has never seen, like Batman with Man-Bat, at 99.6%. Riddles with three events, when it only trained on one or two, drop it to 58.6%: transformers notoriously struggle to generalise to longer inputs. My reasoner doesn't care about length. Rules scale; memories don't."
+  },
+  {
+    "id": "llm",
+    "questions": ["What is an LLM?", "What is a large language model?", "Why not just use ChatGPT?", "Why not use an LLM for everything?"],
+    "answer": "A large language model is a transformer with billions of parameters, trained on a vast amount of text. It knows a little about everything, but it can't prove its answers and sometimes makes things up with total confidence. That's why riddles go to my reasoner, and only general questions go to an LLM."
+  },
+  {
+    "id": "autocomplete",
+    "questions": ["How does autocomplete work?", "How do you suggest what I type?", "What is an n-gram model?", "How do you predict my next word?"],
+    "answer": "A 4-gram language model, trained every time I start, on thousands of riddles and every question in my knowledge base. It counts which word follows each three-word context, and when a context is unseen it backs off to shorter ones. First I check whether you're typing a question I already know; otherwise I predict your sentence one word at a time. Press Tab to accept. It's the 1990s state of the art, which in my hands is still state of the art."
+  },
+  {
+    "id": "cast",
+    "questions": ["Who else is here?", "Why are the others talking?", "Who are your friends?", "Who is in the apartment?"],
+    "answer": "Leonard, Penny, Howard, Raj, Amy and Bernadette. They chime in when something concerns them, which, given their attention spans, is often. I didn't invite them. Well, I invited Amy."
+  },
+  {
+    "id": "amy",
+    "requires": ["amy"],
+    "questions": ["Who is Amy?", "Tell me about Amy Farrah Fowler"],
+    "answer": "Dr. Amy Farrah Fowler, neurobiologist, and my girlfriend. She studies real neurons, which makes her mildly condescending about my artificial ones. I find that... acceptable."
+  },
+  {
+    "id": "bernadette",
+    "requires": ["bernadette"],
+    "questions": ["Who is Bernadette?", "Tell me about Bernadette"],
+    "answer": "Dr. Bernadette Rostenkowski-Wolowitz, microbiologist, married to Howard. Her voice is sweet. Her personality is a scalpel."
+  },
+  {
+    "id": "confidence",
+    "questions": ["How confident are you?", "What does the confidence number mean?", "How do you measure confidence?"],
+    "answer": "For T5, confidence is the probability it assigned to its own answer: the product of each chosen piece's probability. For my reasoner, confidence is not a number. It's a proof."
+  },
+  {
+    "id": "bazinga",
+    "questions": ["Say bazinga", "What does bazinga mean?", "Bazinga!", "Tell me a joke"],
+    "answer": "Bazinga! It signals that I was joking, a courtesy for those who can't tell. I'd tell you a joke about the frame problem, but you'd have to assume the punchline stays the same."
+  },
+  {
+    "id": "knock",
+    "questions": ["Knock knock", "Knock knock knock"],
+    "answer": "Knock knock knock, Penny. Knock knock knock, Penny. Knock knock knock, Penny. Now, ask me a riddle."
+  },
+  {
+    "id": "spot",
+    "questions": ["Where do you sit?", "What is your spot?", "Can I sit in your spot?"],
+    "answer": "My spot is the left end of the couch. In winter it's close enough to the radiator to stay warm, yet not so close as to make me perspire. You may not sit there."
+  }
+]

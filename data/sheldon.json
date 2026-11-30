@@ -1,0 +1,92 @@
+[
+  {
+    "id": "sheldon-01",
+    "note": "Sheldon's question from S9E21, as quoted in the article. Penny's question is left open, so both answers stand.",
+    "input": "If Batman were bitten by a radioactive Man-Bat, and then fought crime disguised as Man-Bat, would he be Man-Bat-Man-Bat-Man or simply Man-Bat-Man-Bat-Batman?",
+    "target": "suit on: Man-Bat-Man-Bat-Batman; suit off: Man-Bat-Man-Bat-Man",
+    "start": "Batman",
+    "events": [{"type": "bite", "creature": "Man-Bat", "radioactive": true}, {"type": "disguise", "creature": "Man-Bat"}],
+    "suit_persists": null
+  },
+  {
+    "id": "sheldon-02",
+    "note": "Same question, with Penny's question answered: yes, he still wears the suit underneath.",
+    "input": "If Batman were bitten by a radioactive Man-Bat, and then fought crime disguised as Man-Bat, would he be Man-Bat-Man-Bat-Man or simply Man-Bat-Man-Bat-Batman? He still wears the Batman suit underneath.",
+    "target": "Man-Bat-Man-Bat-Batman",
+    "start": "Batman",
+    "events": [{"type": "bite", "creature": "Man-Bat", "radioactive": true}, {"type": "disguise", "creature": "Man-Bat"}],
+    "suit_persists": true
+  },
+  {
+    "id": "sheldon-03",
+    "note": "Same question, with Penny's question answered: no, the suit is gone.",
+    "input": "If Batman were bitten by a radioactive Man-Bat, and then fought crime disguised as Man-Bat, would he be Man-Bat-Man-Bat-Man or simply Man-Bat-Man-Bat-Batman? He doesn't wear the Batman suit underneath.",
+    "target": "Man-Bat-Man-Bat-Man",
+    "start": "Batman",
+    "events": [{"type": "bite", "creature": "Man-Bat", "radioactive": true}, {"type": "disguise", "creature": "Man-Bat"}],
+    "suit_persists": false
+  },
+  {
+    "id": "sheldon-04",
+    "note": "Paraphrase: turning into Man-Bat instead of a bite, and 'fights crime as' instead of 'disguised as'.",
+    "input": "If Batman becomes Man-Bat and then fights crime as Man-Bat, what is his name?",
+    "target": "suit on: Man-Bat-Man-Bat-Batman; suit off: Man-Bat-Man-Bat-Man",
+    "start": "Batman",
+    "events": [{"type": "transform", "creature": "Man-Bat"}, {"type": "disguise", "creature": "Man-Bat"}],
+    "suit_persists": null
+  },
+  {
+    "id": "sheldon-05",
+    "note": "Radioactivity is never stated, so the closed-world assumption says the bite does nothing.",
+    "input": "If Batman is bitten by Man-Bat and fights crime as Man-Bat, what is his new name?",
+    "target": "Man-Bat-Batman",
+    "start": "Batman",
+    "events": [{"type": "bite", "creature": "Man-Bat", "radioactive": null}, {"type": "disguise", "creature": "Man-Bat"}],
+    "suit_persists": null
+  },
+  {
+    "id": "sheldon-06",
+    "note": "Free-form paraphrase that no generator template produces.",
+    "input": "Batman gets bitten by a radioactive Man-Bat. Later he patrols Gotham in a Man-Bat costume. What is his name now?",
+    "target": "suit on: Man-Bat-Man-Bat-Batman; suit off: Man-Bat-Man-Bat-Man",
+    "start": "Batman",
+    "events": [{"type": "bite", "creature": "Man-Bat", "radioactive": true}, {"type": "disguise", "creature": "Man-Bat"}],
+    "suit_persists": null
+  },
+  {
+    "id": "sheldon-07",
+    "note": "Active voice and an ordinary bite: no mutation, so only the disguise counts.",
+    "input": "What if an ordinary Man-Bat bit Batman, and he then fought crime disguised as Man-Bat?",
+    "target": "Man-Bat-Batman",
+    "start": "Batman",
+    "events": [{"type": "bite", "creature": "Man-Bat", "radioactive": false}, {"type": "disguise", "creature": "Man-Bat"}],
+    "suit_persists": null
+  },
+  {
+    "id": "sheldon-08",
+    "note": "Sheldon's first question in the episode, before the bedroom scene.",
+    "input": "What would you call a Man-Bat who dresses as a man?",
+    "target": "Man-Man-Bat",
+    "start": "Man-Bat",
+    "events": [{"type": "disguise", "creature": "Man"}],
+    "suit_persists": null
+  },
+  {
+    "id": "sheldon-09",
+    "note": "Spider-Man's origin story: the naming rule recovers a known hero.",
+    "input": "If a man were bitten by a radioactive spider, what would he be called?",
+    "target": "Spider-Man",
+    "start": "Man",
+    "events": [{"type": "bite", "creature": "Spider", "radioactive": true}],
+    "suit_persists": null
+  },
+  {
+    "id": "sheldon-10",
+    "note": "The suit assumption stated inside the same sentence as the events.",
+    "input": "Suppose Batman is bitten by a radioactive spider and still wears his suit underneath. What is he called?",
+    "target": "Spider-Batman",
+    "start": "Batman",
+    "events": [{"type": "bite", "creature": "Spider", "radioactive": true}],
+    "suit_persists": true
+  }
+]
