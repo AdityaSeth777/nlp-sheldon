@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import random
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -72,6 +73,7 @@ class TrainConfig:
     weight_decay: float = 0.01
     max_grad_norm: float = 1.0
     val_limit: int = 500
+    train_limit: int | None = None  # a seeded random subset, for learning curves
     seed: int = 42
 
 
@@ -111,6 +113,9 @@ def train(cfg: TrainConfig) -> dict:
     model.to(device)
 
     train_records = read_records(cfg.train_file)
+    if cfg.train_limit:
+        random.Random(0).shuffle(train_records)
+        train_records = train_records[: cfg.train_limit]
     val_records = read_records(cfg.val_file)[: cfg.val_limit]
     collate = _collate(tokenizer)
     train_loader = DataLoader(

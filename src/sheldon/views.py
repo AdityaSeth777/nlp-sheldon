@@ -321,6 +321,7 @@ _BOOT_LABELS = {
     "spacy": "spaCy parser · en_core_web_sm",
     "t5": "T5 transformer · models/t5-sheldon",
     "minilm": "MiniLM sentence embeddings",
+    "ngram": "Autocomplete · 4-gram language model",
     "llm": "Local LLM via Ollama",
 }
 _BOOT_STATES = {
@@ -342,6 +343,8 @@ def boot(status: dict[str, str], model: str) -> RenderableType:
                 words = "model not downloaded yet (I'll offer to fetch it)"
             if status[key] == "ready":
                 words = "running"
+        if key == "ngram" and status[key] == "loading":
+            words = "training…"
         rows.append(line(f"  ", (symbol, f"bold {style}"), f" {label:<38} ", (words, style)))
     return Group(*rows)
 

@@ -73,7 +73,10 @@ def test_general_question_without_ollama_admits_it_does_not_know(sheldon):
 
 def test_pronouns_follow_the_character(sheldon):
     turn = sheldon.respond("What if Catwoman got bitten by a radioactive wolf?")
-    assert "does she still wear" in turn.reply
+    assert "does she still wear the suit" in turn.followup.lower()
+    penny = " ".join(line for speaker, line in turn.chimes if speaker == "penny")
+    assert "she still wear" in penny and "the Catwoman suit" in penny
+    assert turn.suggestions[0].startswith("Yes, she")
 
 
 @pytest.mark.parametrize("question", [RIDDLE, "Who is Man-Bat?", "What is the capital of France?",
@@ -81,3 +84,14 @@ def test_pronouns_follow_the_character(sheldon):
 def test_every_route_renders_brain_stages(sheldon, question):
     for stage in stages(sheldon.respond(question)):
         assert stage.frames and stage.summary is not None
+
+
+def test_penny_asks_her_question_when_the_suit_matters(sheldon):
+    turn = sheldon.respond(RIDDLE)
+    assert turn.chimes[0][0] == "penny"
+    assert "Batman suit" in turn.chimes[0][1]
+
+
+def test_general_question_tags_for_the_cast(sheldon):
+    turn = sheldon.respond("What is the capital of France?")
+    assert "llm_offline" in turn.tags

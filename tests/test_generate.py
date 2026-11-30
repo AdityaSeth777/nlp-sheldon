@@ -49,3 +49,14 @@ def test_labels_come_from_the_reasoner(splits):
     for records in splits.values():
         for r in records:
             assert r["target"] == solve(riddle_from_dict(r)).answer
+
+
+def test_extended_training_set_never_touches_the_test_splits(tmp_path, splits):
+    from sheldon.generate import extend_train, save
+
+    save(splits, tmp_path)
+    bigger = extend_train(tmp_path, 500, seed=9)
+    assert len(bigger) == SIZES["train"] + 500
+    held = {riddle_from_dict(r) for s in ("val", "test_iid", "test_combo", "test_long") for r in splits[s]}
+    assert not held & {riddle_from_dict(r) for r in bigger}
+    assert len({riddle_from_dict(r) for r in bigger}) == len(bigger)

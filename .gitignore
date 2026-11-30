@@ -6,4 +6,4 @@ __pycache__/
 
 models/
 data/generated/
-reports/predictions/
+reports/**/predictions/

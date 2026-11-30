@@ -195,7 +195,7 @@ def event_arcs(doc: Doc) -> list[str]:
 
 def suit_answer(text: str) -> bool | None:
     """Read a reply to Penny's question: "yes", "no", "he keeps it on", "he took it off"..."""
-    words = text.lower().strip(" .!?").split()
+    words = [w.strip(",.!?;:") for w in text.lower().split()]
     if not words:
         return None
     if words[0] in {"yes", "yeah", "yep", "yup", "sure", "absolutely", "obviously", "correct"}:

@@ -168,3 +168,55 @@ def _markdown(results: dict, data: dict, sheldon_predictions: dict) -> str:
                 cells.append(f"{mark} {_cell(p)}")
             lines.append(f"| {r['id']} | {_cell(r['target'])} | " + " | ".join(cells) + " |")
     return "\n".join(lines) + "\n"
+
+
+LEARNING_SPLITS = [  # fixed colour order (validated categorical palette, light mode)
+    ("test_iid", "test_iid", "#257de0"),
+    ("test_combo", "test_combo (Batman + Man-Bat)", "#f47230"),
+    ("test_long", "test_long (3 events)", "#00b894"),
+    ("sheldon", "Sheldon set", "#f2a600"),
+]
+
+
+def plot_learning_curve(points: dict[int, dict[str, float]], path: str | Path) -> None:
+    """Exact match against training-set size, one line per test split."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    ink, muted, grid = "#191919", "#666666", "#e6e6e6"
+    sizes = sorted(points)
+    fig, ax = plt.subplots(figsize=(9, 4.6), dpi=150)
+    ends = []
+    for split, label, color in LEARNING_SPLITS:
+        ys = [100 * points[n][split] for n in sizes]
+        ax.plot(sizes, ys, color=color, linewidth=2, marker="o", markersize=8,
+                markeredgecolor="white", markeredgewidth=2, label=label, zorder=3)
+        ends.append([ys[-1], ys[-1], label])
+    ends.sort(key=lambda e: e[0])
+    for i in range(1, len(ends)):  # keep end labels at least 6 percentage points apart
+        ends[i][1] = max(ends[i][1], ends[i - 1][1] + 6)
+    for value, y, label in ends:
+        ax.annotate(f"{label.split(' (')[0]}  {value:.1f}%", (sizes[-1], value), xytext=(sizes[-1] * 1.08, y),
+                    textcoords="data", va="center", color=ink, fontsize=9)
+    ax.set_xscale("log")
+    ax.set_xticks(sizes, [f"{n // 1000}k" for n in sizes])
+    ax.minorticks_off()
+    ax.set_xlim(sizes[0] * 0.85, sizes[-1] * 1.9)
+    ax.set_ylim(0, 108)
+    ax.set_yticks(range(0, 101, 20))
+    ax.set_xlabel("training riddles (log scale)", color=muted)
+    ax.set_ylabel("exact match (%)", color=muted)
+    ax.set_title("Does more data help? Exact match on unseen riddles by training-set size", loc="left", color=ink, fontsize=11)
+    ax.legend(loc="lower right", frameon=False, fontsize=9)
+    ax.grid(True, color=grid, linewidth=0.8)
+    ax.set_axisbelow(True)
+    ax.tick_params(colors=muted, labelsize=9)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(grid)
+    fig.tight_layout()
+    fig.savefig(path, facecolor="white")
+    plt.close(fig)

@@ -17,6 +17,30 @@ This repo attacks the riddle two ways and compares them honestly:
 
 Then it puts both inside **Sheldon**, an interactive terminal you can talk to, which shows you every stage of its thinking as it happens. Everything runs locally (Apple Silicon GPU, CUDA, or CPU).
 
+## Contents
+
+- [Talk to Sheldon](#talk-to-sheldon)
+- [The key insight: Penny is right](#the-key-insight-penny-is-right)
+- [Results](#results)
+  - [Does more data help?](#does-more-data-help)
+  - [Training curves](#training-curves)
+- [How it works](#how-it-works)
+  - [1. Knowledge Representation](#1-knowledge-representation-krpy)
+  - [2. NLP front-end](#2-nlp-front-end-extractpy)
+  - [3. Synthetic data with honest splits](#3-synthetic-data-with-honest-splits-generatepy)
+  - [4. Deep learning: fine-tuning T5](#4-deep-learning-fine-tuning-t5-t5py-introspectpy)
+  - [5. Understanding questions, and knowing when it doesn't](#5-understanding-questions-and-knowing-when-it-doesnt-knowledgepy)
+  - [6. Local LLM](#6-local-llm-llmpy)
+  - [7. Autocomplete](#7-autocomplete-suggestpy)
+  - [8. The terminal and the gang](#8-the-terminal-and-the-gang-tuipy-enginepy-viewspy-castpy-personapy)
+- [Concepts showcased](#concepts-showcased)
+- [Quickstart](#quickstart)
+- [Project layout](#project-layout)
+- [Limitations](#limitations)
+- [Contributing](#contributing)
+- [License](#license)
+- [Where to contact?](#where-to-contact)
+
 ## Talk to Sheldon
 
 ```bash
@@ -25,19 +49,23 @@ uv run sheldon generate && uv run sheldon train     # one-time: build the datase
 uv run sheldon                                       # open the terminal
 ```
 
-![Sheldon's terminal: the chat on the left, his brain on the right](./image/terminal.png)
+![Sheldon's terminal: the gang chatting on the left, his brain on the right](./image/terminal.png)
 
 Before he starts, Sheldon asks whether you want the **expanded** or the **quick** version (Howard wants to know why he never gets that choice). Expanded replays the real internals of every component at a watchable pace. Quick shows a one-line summary per stage. Ctrl+S skips an animation; Ctrl+E switches modes.
+
+**The whole gang is there.** Leonard, Penny, Howard, Raj, Amy and Bernadette chime in, in character, when something concerns them. Penny asks her famous question whenever the suit matters, Amy critiques the "neurons", Howard mentions space. Every speech bubble carries the speaker's photo inside it (and a default icon for you), drawn as a real image in terminals with an image protocol: VS Code with `terminal.integrated.enableImages`, iTerm2, WezTerm, Kitty or Ghostty. Terminals that can't draw images at all get coloured name badges instead. `SHELDON_IMAGES=sixel|kitty|off` overrides the detection.
+
+**Tab completes.** While you type, a grey suggestion finishes your sentence: a question Sheldon already knows, or a prediction from a 4-gram language model trained on thousands of riddles each time the app starts. When the box is empty, it suggests what to say next ("Yes, he still wears the suit underneath." after a two-answer riddle, "Why?" after a proof). Press **Tab** to fill it in, **Enter** to send.
 
 What you can ask, and what you'll see in the brain panel:
 
 | You ask | Sheldon's brain | He answers with |
 |---|---|---|
 | A riddle: *"What if Catwoman got bitten by a radioactive wolf?"* | spaCy tokens, POS tags and dependency paths → the facts → each rule firing in each possible world → T5 tokenising, embedding, 6 encoder layers lighting up, and every decoding step with its real top-5 probabilities and cross-attention | The proven answer, T5's second opinion, and if it depends on the suit, Penny's question back to you. Reply "yes" or "no" to settle it, or "why?" for the proof |
-| About the show or riddle: *"Who is Man-Bat?"*, *"What did Penny ask?"* | MiniLM sentence embedding → cosine similarity against 179 known questions → the threshold decision | An answer from the curated [knowledge base](data/knowledge.json) |
+| About the show or riddle: *"Who is Man-Bat?"*, *"What did Penny ask?"* | MiniLM sentence embedding → cosine similarity against 191 known questions → the threshold decision | An answer from the curated [knowledge base](data/knowledge.json) |
 | How it works: *"What is the frame problem?"*, *"What is attention?"*, *"How accurate are you?"* | the same semantic search | An explanation, live results, or the rules |
 | A riddle with a name it doesn't know: *"What if Superman got bitten by a radioactive dog?"* | the parse, with unknown names flagged | **"I have no data on 'Superman', 'dog'."** No guessing |
-| Anything else: *"What is the capital of France?"* | nothing above the similarity threshold → hand-off | A Sheldon-flavoured admission that his 60M-parameter brain lacks the compute, then a local LLM answers in his voice, streamed |
+| Anything else: *"What is the capital of France?"* | nothing above the similarity threshold → hand-off | A Sheldon-flavoured admission that his 60M-parameter brain lacks the compute, then a local LLM writes a short TBBT scene: Sheldon answers in his voice, and one of the others may chime in, each in their own bubble, streamed |
 
 General questions go to a local model through [Ollama](https://ollama.com), sized to the machine's RAM:
 
@@ -49,7 +77,7 @@ General questions go to a local model through [Ollama](https://ollama.com), size
 | 16–32 GB | `gemma3:12b` | 8.1 GB |
 | 32 GB and up | `gemma3:27b` | 17 GB |
 
-If the model isn't downloaded, Sheldon offers to fetch it and shows the progress. If Ollama isn't running at all, he says he doesn't know. Set `SHELDON_LLM_MODEL` to choose a different model.
+If the model isn't downloaded, Sheldon offers to fetch it and shows the progress. If Ollama isn't running at all, he says he doesn't know. Set `SHELDON_LLM_MODEL` to choose a different model. Bigger models stay in character much better: the 0.5B model answers correctly but blandly.
 
 ## The key insight: Penny is right
 
@@ -61,7 +89,18 @@ Sheldon's two options are not a matter of taste. They come from one unstated ass
 | No | **Man-Bat-Man-Bat-Man** |
 | Not stated | Both, depending on the assumption |
 
-In KR this is the classic **frame problem**: after an action (the bite), which facts persist (the suit)? The reasoner makes that assumption explicit and reports both worlds when the riddle leaves it open:
+In KR this is the classic **frame problem**: after an action (the bite), which facts persist (the suit)? The reasoner makes that assumption explicit and reasons through both worlds when the riddle leaves it open:
+
+```mermaid
+flowchart LR
+    B["<b>Batman</b><br/>Man wearing a Bat costume"] -->|"R1: bitten by a<br/>radioactive Man-Bat"| P{"<b>Penny's question</b><br/>does the suit stay on<br/>under the mutation?"}
+    P -->|"yes: frame axiom keeps<br/>the Bat costume"| A1["Man-Bat-Batman"]
+    P -->|"no: costume comes off<br/>before the mutation"| B1["Man-Bat-Man"]
+    A1 -->|"R4: fights crime<br/>disguised as Man-Bat"| A2["<b>Man-Bat-Man-Bat-Batman</b>"]
+    B1 -->|"R4: fights crime<br/>disguised as Man-Bat"| B2["<b>Man-Bat-Man-Bat-Man</b>"]
+```
+
+The same reasoning, straight from the CLI:
 
 ```console
 $ uv run sheldon reason "If Batman were bitten by a radioactive Man-Bat, and then fought crime disguised as Man-Bat, would he be Man-Bat-Man-Bat-Man or simply Man-Bat-Man-Bat-Batman?"
@@ -100,28 +139,70 @@ What it shows:
 - **No leakage.** The lookup-table baseline scores near zero, so no test riddle is hiding in the training data.
 - **Where T5 still slips:** an unusual phrasing (the suit assumption mid-sentence) and Sheldon's first question from the episode, *"a Man-Bat who dresses as a man"*, where it drops a layer.
 
-| Fine-tuned from pre-trained weights | From random initialisation |
+### Does more data help?
+
+Same model, same three epochs, same test sets; only the number of training riddles changes. The 5k and 10k runs are seeded random subsets of the 20k set; the 40k run adds 20,000 new problems that no test split contains. Full report: [`reports/learning_curve/results.md`](reports/learning_curve/results.md).
+
+![Exact match by training-set size](reports/learning_curve.png)
+
+| Training riddles | Sheldon set | test_iid | test_combo | test_long |
+|---:|---:|---:|---:|---:|
+| 5,000 | 40.0 | 84.4 | 66.8 | 48.8 |
+| 10,000 | 50.0 | 95.8 | 85.2 | 61.6 |
+| **20,000** (shipped) | **80.0** | 99.9 | **99.6** | 58.6 |
+| 40,000 | 80.0 | **100.0** | 91.0 | 53.2 |
+
+**20,000 is enough, and more is worse.** Riddles like the training ones saturate by 20k (99.9 → 100.0). Doubling the data then *costs* 8.6 points on the unseen Batman + Man-Bat combination and 5.4 on longer riddles: more examples from the same distribution pull the model further into patterns it has already seen. Length generalisation never improves with data at all, because examples with one or two events can't teach three. These are single runs per size, so gaps of a point or two may be noise; the 8.6-point drop is not.
+
+### Training curves
+
+| 20,000 riddles from pre-trained weights (shipped) | 20,000 riddles from random initialisation |
 |---|---|
 | ![training curve, pre-trained](reports/training_curve_t5-sheldon.png) | ![training curve, random init](reports/training_curve_t5-scratch.png) |
+| **5,000 riddles** | **10,000 riddles** |
+| ![training curve, 5k](reports/training_curve_t5-5k.png) | ![training curve, 10k](reports/training_curve_t5-10k.png) |
+| **40,000 riddles** | |
+| ![training curve, 40k](reports/training_curve_t5-40k.png) | |
 
 ## How it works
 
-```text
- your message
-     │
-     ▼
- spaCy: tokens, POS, dependency parse, entity ruler
-     │
-     ├── riddle with known names ──► facts ──► KR reasoner ──► proven answer ─┐
-     │                                   └───► fine-tuned T5 ──► 2nd opinion ─┴► verdict
-     ├── riddle with unknown names ──► "I have no data on …"
-     │
-     ▼
- MiniLM sentence embedding ──► cosine similarity vs knowledge base
-     ├── above threshold ──► curated answer (or: explain last answer, rules, results…)
-     └── below threshold ──► local LLM via Ollama (sized to RAM) ──► streamed answer, or "I don't know"
+Every message is routed, and every component records what it did so the brain panel can replay it:
 
- offline: reasoner ──► labels 23,000 synthetic riddles ──► train / val / test splits ──► T5
+```mermaid
+flowchart TD
+    M(["your message"]) --> S["<b>spaCy</b><br/>tokens · POS tags · dependency parse · entity ruler"]
+    S -->|"looks like a riddle"| N{"every name<br/>known?"}
+    N -->|no| U["“I have no data on …”"]
+    N -->|yes| F["facts<br/>Bitten(x, Man-Bat) · Radioactive(Man-Bat) · …"]
+    F --> KR["<b>KR reasoner</b><br/>rules × possible worlds"]
+    M -.->|"raw text"| T5["<b>fine-tuned T5</b><br/>second opinion"]
+    KR --> V["verdict + proof"]
+    T5 --> V
+    S -->|"not a riddle"| E["<b>MiniLM</b> sentence embedding"]
+    E --> C{"cosine similarity<br/>≥ 0.55?"}
+    C -->|yes| KB["curated answer<br/>(or: explain last answer, rules, live results)"]
+    C -->|no| L{"Ollama<br/>running?"}
+    L -->|yes| LLM["<b>local LLM</b> sized to your RAM<br/>streams a short TBBT scene"]
+    L -->|no| IDK["“I don't know”"]
+    V --> G["the gang chimes in<br/>Penny · Leonard · Howard · Raj · Amy · Bernadette"]
+    KB --> G
+    LLM --> G
+    U --> G
+    IDK --> G
+```
+
+Offline, the reasoner also produces the training data:
+
+```mermaid
+flowchart LR
+    GEN["<b>generator</b><br/>heroes × creatures × events<br/>× suit assumption × phrasings"] --> LAB["<b>KR reasoner</b><br/>labels every riddle"]
+    LAB --> SPL{"split by problem,<br/>not by text"}
+    SPL --> TR["train 20k · val 1k<br/>1–2 events, no Batman + Man-Bat"]
+    SPL --> TI["test_iid 1k"]
+    SPL --> TC["test_combo 500<br/>Batman + Man-Bat"]
+    SPL --> TL["test_long 500<br/>3 events"]
+    TR --> FT["fine-tune <b>t5-small</b>"]
+    TR --> NG["train the <b>4-gram</b><br/>autocomplete"]
 ```
 
 ### 1. Knowledge Representation ([`kr.py`](src/sheldon/kr.py))
@@ -138,7 +219,21 @@ A character is a stack of layers, innermost first: a **body**, then **mutations*
 | N | `Name(x)` = layers outermost first, joined by `-` | Bat over Man is *Batman* |
 | CWA | radioactivity not stated → `¬Radioactive(c)` | closed-world assumption |
 
-The reasoner chains these rules forward through the events, once per possible world, and records every step. The same rules recover known heroes for free: a man bitten by a radioactive spider comes out as `Spider-Man`.
+The reasoner chains these rules forward through the events, once per possible world, and records every step. Here are the two layer stacks for Sheldon's riddle; rule N reads each one from the top down:
+
+```mermaid
+flowchart BT
+    subgraph ON["suit stays on → Man-Bat-Man-Bat-Batman"]
+        direction BT
+        a1["body: Man"] --> a2["costume: Bat"] --> a3["mutation: Man-Bat<br/>(R1)"] --> a4["costume: Man-Bat<br/>(R4)"]
+    end
+    subgraph OFF["suit comes off → Man-Bat-Man-Bat-Man"]
+        direction BT
+        b1["body: Man"] --> b3["mutation: Man-Bat<br/>(R1, Bat costume removed by F)"] --> b4["costume: Man-Bat<br/>(R4)"]
+    end
+```
+
+The same rules recover known heroes for free: a man bitten by a radioactive spider comes out as `Spider-Man`.
 
 ### 2. NLP front-end ([`extract.py`](src/sheldon/extract.py))
 
@@ -167,7 +262,20 @@ Splits are made over **problems**, not texts, so a paraphrase of a test riddle c
 
 ### 4. Deep learning: fine-tuning T5 ([`t5.py`](src/sheldon/t5.py), [`introspect.py`](src/sheldon/introspect.py))
 
-`t5-small` (60M parameters, encoder–decoder) is trained text-to-text: `solve riddle: <riddle>` → `<name>`, or `suit on: <name>; suit off: <name>` when the answer depends on Penny's question. A plain PyTorch loop shows each step:
+`t5-small` (60M parameters, encoder–decoder) is trained text-to-text: `solve riddle: <riddle>` → `<name>`, or `suit on: <name>; suit off: <name>` when the answer depends on Penny's question.
+
+```mermaid
+flowchart LR
+    X["solve riddle: If Batman were<br/>bitten by a radioactive …"] --> TK["<b>SentencePiece</b><br/>subword pieces"]
+    TK --> EM["<b>embeddings</b><br/>512 numbers per piece"]
+    EM --> ENC["<b>encoder</b><br/>6 layers × 8 heads<br/>self-attention"]
+    ENC -->|"cross-attention"| DEC["<b>decoder</b><br/>6 layers × 8 heads"]
+    DEC --> SM["<b>softmax</b><br/>over 32,128 pieces"]
+    SM -->|"most likely piece"| Y["suit on: Man-Bat-Man-Bat-Batman;<br/>suit off: Man-Bat-Man-Bat-Man"]
+    SM -.->|"fed back, one piece at a time"| DEC
+```
+
+A plain PyTorch loop shows each training step:
 
 - teacher-forced cross-entropy, with padding masked out via `-100` labels
 - AdamW with linear warm-up and decay, plus gradient clipping
@@ -189,19 +297,23 @@ General questions go to an Ollama model chosen by RAM, prompted to stay in chara
 - **few-shot:** plus 8 solved examples
 - **rules:** plus the KR rules written in English, injecting symbolic knowledge into the prompt
 
-### 7. The terminal ([`tui.py`](src/sheldon/tui.py), [`engine.py`](src/sheldon/engine.py), [`views.py`](src/sheldon/views.py))
+### 7. Autocomplete ([`suggest.py`](src/sheldon/suggest.py))
 
-`engine.py` routes each message and records what every component did. `views.py` turns those recordings into animation frames, and `tui.py` (built with [Textual](https://textual.textualize.io)) replays them beside the chat. The computation happens once, in under a second; the replay just slows it down enough to watch.
+A 4-gram language model with stupid backoff, trained at start-up (about 4,000 sentences, under 0.1 s) on generated riddles, knowledge-base questions and the Sheldon set. It counts which word follows each three-word context and backs off to shorter contexts when one is unseen. The suggester first looks for a known question that starts with what you've typed, then lets the n-gram predict the rest word by word.
+
+### 8. The terminal and the gang ([`tui.py`](src/sheldon/tui.py), [`engine.py`](src/sheldon/engine.py), [`views.py`](src/sheldon/views.py), [`cast.py`](src/sheldon/cast.py), [`persona.py`](src/sheldon/persona.py))
+
+`engine.py` routes each message, records what every component did, and tags the turn (*two-answer riddle*, *neural network disagreed*, *unknown name*, *question about Howard*…). `cast.py` turns tags into in-character interjections: some always fire (Penny's suit question), others fire now and then without repeating. `views.py` turns the recordings into animation frames, and `tui.py` (built with [Textual](https://textual.textualize.io) and [textual-image](https://github.com/lnqs/textual-image)) replays them beside the chat. The computation happens once, in under a second; the replay just slows it down enough to watch.
 
 ## Concepts showcased
 
 | Area | Concepts | Where |
 |---|---|---|
 | Knowledge Representation | ontology, effect axioms, **frame problem**, closed-world assumption, forward chaining, possible worlds, proof traces | `kr.py` |
-| NLP | tokenisation, POS, lemmatisation, dependency parsing, rule-based NER, information extraction, negation, subword tokenisation (SentencePiece), sentence embeddings, semantic search | `extract.py`, `t5.py`, `knowledge.py` |
+| NLP | tokenisation, POS, lemmatisation, dependency parsing, rule-based NER, information extraction, negation, subword tokenisation (SentencePiece), sentence embeddings, semantic search, n-gram language modelling with backoff | `extract.py`, `t5.py`, `knowledge.py`, `suggest.py` |
 | Machine Learning | synthetic data / weak supervision, leakage-free splits, baselines, exact-match evaluation, systematic and length generalisation, abstention thresholds, error analysis | `generate.py`, `evaluate.py`, `knowledge.py` |
 | Deep Learning | Transformers (encoder–decoder), self- and cross-attention, embeddings, softmax decoding, transfer learning vs random init, AdamW, LR warm-up and decay, gradient clipping, label masking, checkpoint selection, MPS/CUDA/CPU | `t5.py`, `introspect.py` |
-| LLMs | zero-shot, few-shot, knowledge-in-the-prompt (neuro-symbolic), hardware-aware model selection, streaming | `llm.py` |
+| LLMs | zero-shot, few-shot, knowledge-in-the-prompt (neuro-symbolic), persona prompting with worked examples, structured multi-speaker output, hardware-aware model selection, streaming | `llm.py`, `persona.py` |
 
 ## Quickstart
 
@@ -216,6 +328,13 @@ uv sync
 uv run sheldon generate
 uv run sheldon train
 uv run sheldon train --from-scratch --out models/t5-scratch     # transfer-learning ablation
+
+# Learning curve: does more data help?
+uv run sheldon train --train-limit 5000 --out models/t5-5k
+uv run sheldon train --train-limit 10000 --out models/t5-10k
+uv run sheldon generate --extend 20000                          # 20k more problems, test splits untouched
+uv run sheldon train --train-file data/generated/train_40k.jsonl --out models/t5-40k
+uv run sheldon evaluate --systems t5=models/t5-5k t5=models/t5-10k t5=models/t5-sheldon t5=models/t5-40k --out reports/learning_curve
 
 # Talk to Sheldon
 uv run sheldon                     # asks: expanded or quick?
@@ -251,7 +370,10 @@ src/sheldon/
   introspect.py           T5 internals for the brain panel
   knowledge.py            MiniLM semantic search with an "I don't know" threshold
   llm.py                  Ollama: RAM-sized model, streaming, download, riddle evaluation
-  persona.py              Sheldon's voice
+  persona.py              Sheldon's voice and the LLM scene prompt
+  cast.py                 Leonard, Penny, Howard, Raj, Amy and Bernadette chiming in
+  suggest.py              4-gram autocomplete and next-message suggestions
+  assets/avatars/         the gang's transparent avatars
   engine.py               routes each message and records every component's work
   views.py                turns those records into brain-panel frames
   tui.py                  the interactive terminal
@@ -274,7 +396,9 @@ Contributions are welcome! Fork the repo, create a branch (`git checkout -b feat
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+This project's code is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+*The Big Bang Theory* and its characters belong to their respective owners (Chuck Lorre Productions, Warner Bros. Television, CBS). The character photos in `image/` and `src/sheldon/assets/avatars/` are used for a non-commercial fan project and are not covered by the MIT License.
 
 ## Where to contact?
 

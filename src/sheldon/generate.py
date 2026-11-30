@@ -123,7 +123,7 @@ def _sample_event(rng: random.Random, creature: str | None = None) -> Event:
     return Disguise(creature)
 
 
-def _sample_riddle(rng: random.Random, depth: int, start: str | None = None) -> Riddle:
+def sample_riddle(rng: random.Random, depth: int, start: str | None = None) -> Riddle:
     if start is None:
         pool = rng.choices([list(HEROES), list(BEINGS), CREATURES], weights=[0.4, 0.4, 0.2])[0]
         start = rng.choice(pool)
@@ -146,7 +146,7 @@ def _with_creature(event: Event, creature: str) -> Event:
 
 
 def _sample_combo(rng: random.Random) -> Riddle:
-    riddle = _sample_riddle(rng, rng.choice([1, 2]), start=HELD_OUT_START)
+    riddle = sample_riddle(rng, rng.choice([1, 2]), start=HELD_OUT_START)
     events = list(riddle.events)
     i = rng.randrange(len(events))
     events[i] = _with_creature(events[i], HELD_OUT_CREATURE)
@@ -242,7 +242,7 @@ def generate(seed: int = 42, sizes: dict[str, int] | None = None) -> dict[str, l
     def iid(depths, weights):
         def sampler():
             while True:
-                riddle = _sample_riddle(rng, rng.choices(depths, weights)[0])
+                riddle = sample_riddle(rng, rng.choices(depths, weights)[0])
                 if not is_held_out(riddle):
                     return riddle
         return sampler
@@ -265,3 +265,17 @@ def generate(seed: int = 42, sizes: dict[str, int] | None = None) -> dict[str, l
 def save(splits: dict[str, list[dict]], out_dir: str | Path) -> None:
     for split, records in splits.items():
         write_records(Path(out_dir) / f"{split}.jsonl", records)
+
+
+def extend_train(data_dir: str | Path, extra: int, seed: int = 7) -> list[dict]:
+    """The existing training set plus `extra` new problems that no existing split contains,
+    so a bigger model can be compared on exactly the same test sets."""
+    data_dir = Path(data_dir)
+    existing = {s: read_records(data_dir / f"{s}.jsonl") for s in DEFAULT_SIZES}
+    taken = {riddle_from_dict(r) for records in existing.values() for r in records}
+    fresh = generate(seed=seed, sizes={"train": extra + extra // 2, "val": 0, "test_iid": 0,
+                                       "test_combo": 0, "test_long": 0})["train"]
+    new = [r for r in fresh if riddle_from_dict(r) not in taken][:extra]
+    if len(new) < extra:
+        raise ValueError(f"only found {len(new)} new problems; ask for fewer")
+    return existing["train"] + new

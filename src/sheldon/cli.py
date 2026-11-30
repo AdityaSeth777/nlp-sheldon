@@ -10,7 +10,15 @@ SUIT = {"on": True, "off": False}
 
 
 def cmd_generate(args) -> None:
-    from sheldon.generate import generate, save
+    from sheldon.data import write_records
+    from sheldon.generate import extend_train, generate, save
+
+    if args.extend:
+        records = extend_train(args.out, args.extend)
+        path = Path(args.out) / f"train_{len(records) // 1000}k.jsonl"
+        write_records(path, records)
+        print(f"{len(records)} training riddles (existing + {args.extend} new, test splits untouched) → {path}")
+        return
 
     sizes = {"train": args.train, "val": args.val, "test_iid": args.test_iid,
              "test_combo": args.test_combo, "test_long": args.test_long}
@@ -26,7 +34,7 @@ def cmd_train(args) -> None:
     train(TrainConfig(
         train_file=args.train_file, val_file=args.val_file, out_dir=args.out, base_model=args.base_model,
         from_scratch=args.from_scratch, epochs=args.epochs, batch_size=args.batch_size, lr=args.lr,
-        seed=args.seed,
+        train_limit=args.train_limit, seed=args.seed,
     ))
 
 
@@ -98,6 +106,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--test-iid", type=int, default=1000)
     p.add_argument("--test-combo", type=int, default=500)
     p.add_argument("--test-long", type=int, default=500)
+    p.add_argument("--extend", type=int, metavar="N",
+                   help="write a bigger training set: the existing one plus N new problems, test splits unchanged")
     p.set_defaults(func=cmd_generate)
 
     p = sub.add_parser("train", help="fine-tune T5 on the generated riddles")
@@ -109,6 +119,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--epochs", type=int, default=3)
     p.add_argument("--batch-size", type=int, default=32)
     p.add_argument("--lr", type=float, default=3e-4)
+    p.add_argument("--train-limit", type=int, help="train on a seeded random subset of this many riddles")
     p.add_argument("--seed", type=int, default=42)
     p.set_defaults(func=cmd_train)
 
