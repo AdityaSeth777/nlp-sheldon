@@ -197,9 +197,12 @@ def diagram(active: str | None = None, layer: int = 0) -> Text:
     dec = [block(f"D{i}", active == "decode") for i in range(6, 0, -1)]
     top = line(("riddle ", MUTED), "─▶", block("tokenize", active == "tokenize"), "─▶", block("embed", active == "embed"), "─▶",
                *[p for b in enc for p in (b, "─")], "┐")
-    mid = line(" " * 62, "│", (" cross-attention", MUTED))
+    label = "cross-attention "
+    # Keep the label inside the diagram's own width so it never wraps in a narrow panel.
+    mid = line(" " * (top.cell_len - 1 - len(label)), (label, MUTED), "│")
     bottom = line(("answer ", MUTED), "◀─", block("softmax", active == "decode"), "◀─",
-                  *[p for b in dec for p in (b, "─")], "─" * 12, "┘")
+                  *[p for b in dec for p in (b, "─")])
+    bottom.append("─" * (top.cell_len - 1 - bottom.cell_len) + "┘")
     return Text("\n").join([top, mid, bottom])
 
 

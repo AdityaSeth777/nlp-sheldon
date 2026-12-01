@@ -7,3 +7,6 @@ __pycache__/
 models/
 data/generated/
 reports/**/predictions/
+
+# brag video build output (finals live in media/)
+brag-output/

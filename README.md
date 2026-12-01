@@ -19,6 +19,7 @@ Then it puts both inside **Sheldon**, an interactive terminal you can talk to, w
 
 ## Contents
 
+- [Demo](#demo)
 - [Talk to Sheldon](#talk-to-sheldon)
 - [The key insight: Penny is right](#the-key-insight-penny-is-right)
 - [Results](#results)
@@ -40,6 +41,15 @@ Then it puts both inside **Sheldon**, an interactive terminal you can talk to, w
 - [Contributing](#contributing)
 - [License](#license)
 - [Where to contact?](#where-to-contact)
+
+## Demo
+
+| 22-second trailer | Full walkthrough (2:35) |
+|---|---|
+| [![Watch the 22-second trailer](media/nlp-sheldon-trailer.jpg)](media/nlp-sheldon-trailer.mp4) | [![Watch the full walkthrough](media/sheldon-e2e.jpg)](media/sheldon-e2e.mp4) |
+| Sheldon's riddle, Penny's question, the results, and Howard getting roasted. | Every flow in the real app: boot and the gang, expanded mode with the brain replaying spaCy, logic and the transformer, Penny's follow-up, "why?", quick mode, unknown names, the knowledge base, Tab autocomplete, and the local LLM. |
+
+Both videos were recorded from the real app. Headless capture can't record terminal graphics, so the avatar photos were placed into the cells where an image-capable terminal draws them.
 
 ## Talk to Sheldon
 
@@ -361,6 +371,7 @@ data/
   sheldon.json            hand-written test riddles (never trained on)
   knowledge.json          what Sheldon knows about the show, the riddle and himself
 image/                    README images
+media/                    demo videos and their thumbnails
 src/sheldon/
   lexicon.py              heroes, creatures, people
   kr.py                   knowledge representation + reasoner
